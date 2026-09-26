@@ -1,0 +1,10 @@
+{
+  "name": "LP3H Darussunah",
+  "short_name": "LP3H Darussunah",
+  "description": "Website resmi LP3H Darussunah untuk pendampingan sertifikasi halal dan pembinaan Pendamping P3H.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16365f"
+}
