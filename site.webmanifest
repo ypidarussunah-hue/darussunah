@@ -1,10 +1,18 @@
 {
   "name": "LP3H Darussunah",
   "short_name": "LP3H Darussunah",
-  "description": "Website resmi LP3H Darussunah untuk pendampingan sertifikasi halal dan pembinaan Pendamping P3H.",
+  "description": "Website resmi LP3H Darussunah untuk pendampingan sertifikasi halal BPJPH dan pembinaan Pendamping P3H.",
   "lang": "id",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#16365f"
+  "background_color": "#071322",
+  "theme_color": "#071322",
+  "icons": [
+    {
+      "src": "/images/logo-lp3h-darussunah.png",
+      "sizes": "360x297",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

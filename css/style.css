@@ -18,7 +18,7 @@
 
   --gold: #f4c451;
   --gold-soft: #ffe7a8;
-  --gold-deep: #a97d18;
+  --gold-deep: #8a630d;
   --green: #34d399;
 
   --radius: 22px;
@@ -51,7 +51,7 @@ body {
   line-height: 1.65;
   color: var(--ink);
   background: var(--paper);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -139,7 +139,7 @@ button { font: inherit; color: inherit; }
   color: var(--navy);
 }
 .chip-gold {
-  border-color: rgba(169, 125, 24, .3);
+  border-color: rgba(138, 99, 13, .3);
   background: rgba(244, 196, 81, .16);
   color: var(--gold-deep);
 }
@@ -653,7 +653,6 @@ button { font: inherit; color: inherit; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-top: 24px;
-  counter-reset: step;
 }
 .steps li {
   position: relative;
@@ -950,6 +949,23 @@ button { font: inherit; color: inherit; }
 .proof-large img { aspect-ratio: 16 / 9; }
 .proof-grid .proof-card:not(.proof-large) img { aspect-ratio: 4 / 3; }
 
+/* kartu dengan foto lebar (landscape): foto utuh, keterangan di bawah foto */
+.proof-card.proof-wide { display: flex; flex-direction: column; }
+.proof-grid .proof-card.proof-wide img {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  object-position: 50% 42%;
+}
+.proof-card.proof-wide figcaption {
+  position: static;
+  margin-top: auto;
+  padding: 18px 22px 20px;
+  background: var(--navy-900);
+}
+.proof-card.proof-wide figcaption strong { margin-top: 8px; font-size: clamp(16px, 1.7vw, 20px); }
+.proof-card.proof-wide figcaption p { margin-top: 6px; font-size: 12.6px; }
+
 .activity-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -984,7 +1000,7 @@ button { font: inherit; color: inherit; }
   border: 1px solid var(--line);
   background: #fff;
 }
-.gallery-tab, .gallery-tabs button {
+.gallery-tabs button {
   padding: 8px 14px;
   border: 0;
   border-radius: 999px;
@@ -1314,7 +1330,7 @@ button { font: inherit; color: inherit; }
   left: 0; right: 0; bottom: 0;
   z-index: 95;
   grid-template-columns: .9fr 1fr 1fr;
-  gap: 1px;
+  gap: 6px;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   background: rgba(5, 14, 25, .96);
   border-top: 1px solid rgba(244, 196, 81, .22);
@@ -1450,7 +1466,7 @@ button { font: inherit; color: inherit; }
   .partner { display: none; }
   .hero-inner { grid-template-columns: 1fr; }
   .hero-panel { max-width: 520px; }
-      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-wide { grid-column: span 2; }
   .bento-tall { grid-column: auto; grid-row: auto; }
   .bento-tall h3 { margin-top: 14px; }
@@ -1472,7 +1488,12 @@ button { font: inherit; color: inherit; }
   .profile-copy h2 { max-width: 100%; }
   .proof-grid { grid-template-columns: 1fr; }
   .proof-large { grid-row: auto; }
-  .proof-grid .proof-card:not(.proof-large) img { aspect-ratio: 16 / 10; }
+  /* di layar HP: keterangan pindah ke bawah foto, tidak menutupi gambar */
+  .proof-card { display: flex; flex-direction: column; min-height: 0; }
+  .proof-grid .proof-card img { height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .proof-card figcaption { position: static; padding: 18px 20px 20px; background: var(--navy-900); }
+  .proof-card figcaption strong { font-size: 18px; }
+  .proof-card figcaption p { margin-top: 6px; font-size: 12.8px; }
   .edu-grid { grid-template-columns: 1fr; }
   .final-cta { padding-bottom: 100px; }
   .mobile-bar { display: grid; }

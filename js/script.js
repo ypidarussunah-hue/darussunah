@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LP3H Darussunah — Vanilla JS (tanpa library)
+   LP3H Darussunah — Vanilla JS (Zero Dependency, Accessible)
    Menu, navigasi aktif, reveal, angka statistik, filter galeri, lightbox, FAQ.
    ========================================================================== */
 (() => {
@@ -14,11 +14,12 @@
   const nav = $('#primaryNav');
   const navToggle = $('#navToggle');
 
-  const closeMenu = () => {
-    if (!nav || !navToggle) return;
+  const closeMenu = (restoreFocus = false) => {
+    if (!nav || !navToggle || !nav.classList.contains('is-open')) return;
     nav.classList.remove('is-open');
     navToggle.setAttribute('aria-expanded', 'false');
     navToggle.setAttribute('aria-label', 'Buka menu');
+    if (restoreFocus) navToggle.focus();
   };
 
   if (navToggle && nav) {
@@ -27,10 +28,14 @@
       navToggle.setAttribute('aria-expanded', String(open));
       navToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
     });
-    nav.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+    nav.addEventListener('click', (e) => {
+      if (e.target.closest('a')) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu(true);
+    });
     document.addEventListener('click', (e) => {
-      if (!header.contains(e.target)) closeMenu();
+      if (header && !header.contains(e.target)) closeMenu();
     });
   }
 
@@ -51,7 +56,7 @@
   /* --------------------------- Navigasi aktif ----------------------------- */
   const navLinks = $$('#primaryNav a');
   const sections = $$('main section[id]');
-  if ('IntersectionObserver' in window && navLinks.length) {
+  if ('IntersectionObserver' in window && navLinks.length && sections.length) {
     const navObserver = new IntersectionObserver((entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
@@ -88,8 +93,12 @@
 
   const runCounter = (el) => {
     const target = Number(el.dataset.target || 0);
-    if (!target || reduceMotion) return;
-    const duration = 1300;
+    if (!target) return;
+    if (reduceMotion) {
+      el.textContent = formatNumber(target);
+      return;
+    }
+    const duration = 1200;
     const start = performance.now();
     const step = (now) => {
       const progress = Math.min((now - start) / duration, 1);
@@ -114,7 +123,6 @@
   /* ----------------------------- Filter galeri ---------------------------- */
   const tabs = $$('.gallery-tabs [data-filter]');
   const shots = $$('#galleryGrid .shot');
-
   const visibleShots = () => shots.filter((shot) => !shot.hidden);
 
   tabs.forEach((tab) => {
@@ -136,51 +144,82 @@
   const lbImage = $('#lbImage');
   const lbCaption = $('#lbCaption');
   const lbCount = $('#lbCount');
-  let current = 0;
 
-  const renderSlide = () => {
-    const list = visibleShots();
-    if (!list.length) return;
-    current = (current + list.length) % list.length;
-    const shot = list[current];
-    const img = $('img', shot);
-    lbImage.src = shot.dataset.full || img.src;
-    lbImage.alt = img.alt || '';
-    lbCaption.textContent = shot.dataset.caption || img.alt || '';
-    lbCount.textContent = `${current + 1} / ${list.length}`;
-  };
+  if (lightbox && lbImage && lbCaption && lbCount) {
+    const lbClose = $('.lb-close', lightbox);
+    const lbPrev = $('.lb-prev', lightbox);
+    const lbNext = $('.lb-next', lightbox);
+    const lbControls = [lbClose, lbPrev, lbNext].filter(Boolean);
+    let current = 0;
+    let lastTrigger = null;
 
-  const openLightbox = (shot) => {
-    const list = visibleShots();
-    current = Math.max(list.indexOf(shot), 0);
-    renderSlide();
-    lightbox.hidden = false;
-    document.body.style.overflow = 'hidden';
-    $('.lb-close', lightbox).focus();
-  };
+    const renderSlide = () => {
+      const list = visibleShots();
+      if (!list.length) return;
+      current = (current + list.length) % list.length;
+      const shot = list[current];
+      const img = $('img', shot);
+      lbImage.src = shot.dataset.full || (img ? img.src : '');
+      lbImage.alt = img ? img.alt : '';
+      lbCaption.textContent = shot.dataset.caption || (img ? img.alt : '');
+      lbCount.textContent = `${current + 1} / ${list.length}`;
+    };
 
-  const closeLightbox = () => {
-    lightbox.hidden = true;
-    document.body.style.overflow = '';
-    lbImage.src = '';
-  };
+    const openLightbox = (shot) => {
+      const list = visibleShots();
+      if (!list.length) return;
+      lastTrigger = shot;
+      current = Math.max(list.indexOf(shot), 0);
+      renderSlide();
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (lbClose) lbClose.focus();
+    };
 
-  shots.forEach((shot) => {
-    shot.addEventListener('click', () => openLightbox(shot));
-  });
+    const closeLightbox = () => {
+      lightbox.hidden = true;
+      document.body.style.overflow = '';
+      lbImage.removeAttribute('src');
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    };
 
-  if (lightbox) {
-    $('.lb-close', lightbox).addEventListener('click', closeLightbox);
-    $('.lb-prev', lightbox).addEventListener('click', () => { current -= 1; renderSlide(); });
-    $('.lb-next', lightbox).addEventListener('click', () => { current += 1; renderSlide(); });
+    shots.forEach((shot) => {
+      shot.addEventListener('click', () => openLightbox(shot));
+    });
+
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbPrev) lbPrev.addEventListener('click', () => { current -= 1; renderSlide(); });
+    if (lbNext) lbNext.addEventListener('click', () => { current += 1; renderSlide(); });
+
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) closeLightbox();
     });
+
     document.addEventListener('keydown', (e) => {
       if (lightbox.hidden) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') { current -= 1; renderSlide(); }
-      if (e.key === 'ArrowRight') { current += 1; renderSlide(); }
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        current -= 1;
+        renderSlide();
+      } else if (e.key === 'ArrowRight') {
+        current += 1;
+        renderSlide();
+      } else if (e.key === 'Tab' && lbControls.length > 1) {
+        const first = lbControls[0];
+        const last = lbControls[lbControls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     });
   }
 
@@ -189,7 +228,9 @@
   faqItems.forEach((item) => {
     item.addEventListener('toggle', () => {
       if (!item.open) return;
-      faqItems.forEach((other) => { if (other !== item) other.open = false; });
+      faqItems.forEach((other) => {
+        if (other !== item) other.open = false;
+      });
     });
   });
 
